@@ -1,0 +1,66 @@
+{% extends "mandate/base.html" %}
+
+{% load humanize %}
+
+{% block content %}
+
+<!-- main container start -->
+<div style="min-width: 1000px;">
+<form class="mandate-form" action="{% url 'mandate:mandate_download' %}" method="post">
+  {% csrf_token %}
+  <h4>Download Mandate Data for uploading on NPCI:</h4>
+  <table class="table text-center table-sm">
+      <thead class="thead-light">
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Debtor Name</th>
+          <th scope="col">Debtor Bank</th>
+          <th scope="col">Debtor Acc No.</th>
+          <th scope="col">Amount</th>
+          <th scope="col"><input type="checkbox" id="selectAll"></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+          {% for m in mandates %}
+          <tr>
+              <td scope="row"><a href="/mandates/mandate/{{m.id}}/">{{m.id}}</a></td>
+              <td>{{m.debtor_name}}</td>
+              <td>{{m.debtor_bank}}</td>
+              <td>{{m.debtor_acc_no}}</td>
+              <td>{{m.amount|intcomma}}</td>
+              <td><input type="checkbox" value="{{m.id}}" name="download"></td>
+          </tr>
+          {% endfor %}
+      </tbody>
+    </table>
+    <select name="user" required>
+      <option value="" selected disabled hidden>Select user</option>
+      <option value="HGBX344857">HGBX344857 :: Gaurav</option>
+      <option value="HGBX345575">HGBX345575 :: Prakhar</option>
+      <option value="HGBX345968">HGBX345968 :: Uday</option>
+      <option value="HGBX342341">HGBX342341 :: Hooda</option>
+      <option value="HGBX342438">HGBX342438 :: Pankaj</option>
+    </select>
+    <button type="submit">Download Selected</button>
+</form>
+</div> 
+<!-- main container end -->
+
+<script>
+  let selectAll = document.getElementById('selectAll');
+  let tableBody = document.getElementById('tableBody');
+  inputAll = tableBody.querySelectorAll("input[name='download']");
+  selectAll.addEventListener('change', function(e) {
+    if (e.target.checked) {
+      for (elem of inputAll) {
+        elem.checked = true;
+      }
+    } else {
+      for (elem of inputAll) {
+        elem.checked = false;
+      }
+    }
+  })
+</script>
+
+{% endblock %}

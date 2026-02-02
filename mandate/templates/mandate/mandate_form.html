@@ -1,0 +1,84 @@
+{% extends "mandate/base.html" %}
+
+{% load extras %}
+{% load static %}
+
+{% block stylesheet %}
+<link rel="stylesheet" href="{% static 'mandate/mandate_form.css' %}">
+
+<style>
+	.has-error input {
+		border-color: red;
+	}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Modal for existing account(s) -->
+{% include './include/acc_list_modal.html' %}
+
+
+<!-- Heading for form -->
+<h5>Please enter the details of mandate</h5>
+<small class="text-muted mb-4">Fields marked with <span class="text-danger">*</span> are mandatory.</small>
+<form id="form" action="{% url 'mandate:mandate_create' %}" method="post" enctype="multipart/form-data">
+
+	{% csrf_token %}
+
+	{{ form.non_field_errors }}
+	
+	{% for field in form %}
+    <div class="row no-gutters mt-3">
+				
+		<!-- If blocks for field specific layout -->
+		{% if field.name == 'debtor_joint' %}
+		<label for="id_{{ field.name }}" class="col-sm-5 col-form-label">
+			{{ field.label }}
+		</label>
+
+		<div class="col-sm-6 col-form-label">
+			<div class="joint-container">
+				<div>{{ field }}</div>	
+				<small class="text-muted">{{ field.help_text }}</small>
+			</div>
+		</div>
+		
+		
+		<!-- Block for general fields -->
+		{% else %} 
+		<label for="id_{{ field.name }}" class="col-sm-5 col-form-label">
+			{{ field.label }}
+			{% if field.field.required %}
+			<span class="text-danger"> *</span>
+			{% endif %}
+		</label>
+
+		<div class="col-sm-6 {% if field.errors %}has-error{% endif %}">
+			{{ field }}
+			
+			{% if field.help_text %}
+			<small class="form-text text-muted">{{ field.help_text }}</small>
+			{% endif %}
+
+		</div>
+		{% endif %}
+
+		<div class="col-sm-1 col-form-label font-weight-bold px-2">
+			<span id="id_{{ field.name }}_y" class="text-success d-none">✓</span>
+			<span id="id_{{ field.name }}_n" class="text-danger d-none">X</span>
+		</div>
+	</div>
+	{% if field.errors %}
+	<div class="text-danger">{{ field.errors.as_text }}</div>
+	{% endif %}
+	{% endfor %}
+
+	<div class="buttons-container">
+		<button class="btn btn-primary" type="submit">Submit</button>
+	</div>
+</form>
+
+<script src="{% static 'mandate/form_validate.js' %}"></script>
+
+{% endblock %}
